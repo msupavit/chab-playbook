@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV Truck Planner (NEX)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html,body{margin:0;height:100%;font-family:system-ui,"Sarabun",sans-serif;font-size:15px;color:#1f2937}
+  #map{position:absolute;inset:0}
+  .panel{position:absolute;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:12px;z-index:500}
+  #search{top:12px;left:12px;width:300px;max-width:calc(100% - 24px)}
+  #result{bottom:12px;left:12px;width:300px;max-width:calc(100% - 24px);max-height:45%;overflow:auto}
+  label{display:block;font-size:12px;color:#6b7280;margin-top:8px}
+  select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+  button{margin-top:10px;width:100%;padding:10px;border:0;border-radius:8px;background:#1f2937;color:#fff;font-size:14px;cursor:pointer}
+  .spec{font-size:13px;color:#374151;margin-top:8px;min-height:1em}
+  .err{color:#b91c1c;font-size:13px;margin-top:6px;min-height:1em}
+  .warn{color:#92400e;font-size:12px;margin-top:6px}
+  .row{display:flex;justify-content:space-between;font-size:14px;margin:4px 0}
+  .stop{border-top:1px solid #e5e7eb;padding:8px 0;font-size:14px}
+  .note{font-size:12px;color:#6b7280;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="search" class="panel">
+  <strong>EV Truck Planner</strong>
+  <label for="origin">ต้นทาง</label>
+  <select id="origin"></select>
+  <label for="dest">ปลายทาง</label>
+  <select id="dest"></select>
+  <label for="brand">แบรนด์</label>
+  <select id="brand"></select>
+  <label for="model">รุ่น</label>
+  <select id="model"></select>
+  <div id="spec" class="spec"></div>
+  <button id="calc">ค้นหาเส้นทางและจุดชาร์จ</button>
+  <div id="err" class="err"></div>
+</div>
+
+<div id="result" class="panel">
+  <div class="note">เลือกต้นทาง ปลายทาง และรุ่น แล้วกดค้นหา</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ข้อมูลตัวอย่าง: ระบบจริงจะอ่านจาก EV_Vehicles และ EV_Stations ผ่าน Apps Script (ไม่เปิดสาธารณะ)
+const VEHICLES = [
+  {brand:"SANY", model:"SYGM462C", maxKw:380, plug:"CCS2"},
+  {brand:"NEX",  model:"CGC4250",  maxKw:null, plug:"CCS2 x2"}
+];
+
+// lat/lng = null หมายถึงยังไม่มีพิกัด จะยังไม่แสดงบนเส้นทาง
+const STATIONS = [
+  {name:"EV Fast Track สระบุรี 4 หัว", lat:14.5263879, lng:100.9345899, owner:"Partner", plugs:"ตรวจสอบ"},
+  {name:"331EV หนองอิรุณ 8 หัว", lat:13.2783875, lng:101.2529531, owner:"Partner", plugs:"ตรวจสอบ"},
+  {name:"บางจาก ประตู 1 - 8 หัว", lat:13.1002625, lng:100.9037969, owner:"Partner", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet โคราช 4 หัว", lat:14.8938339, lng:101.8871112, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet นครสวรรค์ 4 หัว", lat:15.728075, lng:100.037836, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet สมุทรสาคร 4 หัว", lat:13.580833, lng:100.315417, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet ปทุมธานี 6 หัว", lat:14.0181754, lng:100.3600395, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet สระบุรี 4 หัว", lat:14.459278, lng:100.919194, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet ขอนแก่น 4 หัว", lat:16.168987, lng:102.7541027, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet อุดรธานี 2 หัว", lat:17.2530643, lng:102.8922978, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet ชลบุรี 4 หัว", lat:13.107556, lng:100.98675, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"EV Fleet สมุทรปราการ 6 หัว", lat:13.5579625, lng:100.7516406, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
+  {name:"ProCharge02 แหลมฉบัง 18 หัว", lat:13.0567667, lng:100.9205958, owner:"ProCharge", plugs:"ตรวจสอบ"},
+  {name:"ProCharge03 เจ้าคุณทหาร 6 หัว", lat:13.752934, lng:100.779958, owner:"ProCharge", plugs:"ตรวจสอบ"},
+  {name:"ProCharge06 สุวรรณภูมิ 4 หัว", lat:13.7232898, lng:100.7769224, owner:"ProCharge", plugs:"ตรวจสอบ"},
+  {name:"ProCharge07 ราชบุรี 2 หัว", lat:13.7255375, lng:99.9074844, owner:"ProCharge", plugs:"ตรวจสอบ"},
+  {name:"ProCharge08 นวนคร 2 หัว", lat:14.0968418, lng:100.6109156, owner:"ProCharge", plugs:"ตรวจสอบ"},
+  {name:"ProCharge09 พัทยา 12 หัว", lat:12.9400779, lng:100.9034796, owner:"ProCharge", plugs:"ตรวจสอบ"}
+];
+const CORRIDOR_KM = 5;
+
+// พิกัดโดยประมาณของจุดต้นทาง/ปลายทาง (ไม่ต้องเรียกบริการหาพิกัดภายนอก)
+const PLACES = {
+  "กรุงเทพฯ": [13.7563, 100.5018],
+  "ลาดกระบัง": [13.7264, 100.7523],
+  "สุวรรณภูมิ": [13.6900, 100.7501],
+  "สมุทรสาคร": [13.5475, 100.2740],
+  "ปทุมธานี": [14.0208, 100.5250],
+  "สระบุรี": [14.5289, 100.9109],
+  "นครราชสีมา": [14.9799, 102.0978],
+  "นครสวรรค์": [15.7047, 100.1372],
+  "ชลบุรี": [13.3611, 100.9847],
+  "แหลมฉบัง": [13.0827, 100.9196],
+  "พัทยา": [12.9236, 100.8825],
+  "ราชบุรี": [13.5361, 99.8134],
+  "ขอนแก่น": [16.4322, 102.8236],
+  "อุดรธานี": [17.4138, 102.7872]
+};
+
+const map = L.map('map').setView([13.75, 100.5], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+let layers = [];
+
+const originSel = document.getElementById('origin'), destSel = document.getElementById('dest');
+Object.keys(PLACES).forEach(n=>{ originSel.add(new Option(n,n)); destSel.add(new Option(n,n)); });
+destSel.value = 'นครราชสีมา';
+
+const brandSel = document.getElementById('brand'), modelSel = document.getElementById('model');
+[...new Set(VEHICLES.map(v=>v.brand))].forEach(b=>brandSel.add(new Option(b,b)));
+function currentVehicle(){ return VEHICLES.find(x=>x.model===modelSel.value); }
+function showSpec(){
+  const v = currentVehicle();
+  document.getElementById('spec').textContent = v
+    ? `หัวชาร์จที่รองรับ: ${v.plug}` + (v.maxKw ? ` · กำลังชาร์จสูงสุด ${v.maxKw} kW` : ` · กำลังชาร์จ: ยังไม่มีข้อมูล`)
+    : '';
+}
+function fillModels(){
+  modelSel.innerHTML='';
+  VEHICLES.filter(v=>v.brand===brandSel.value).forEach(v=>modelSel.add(new Option(v.model,v.model)));
+  showSpec();
+}
+brandSel.addEventListener('change', fillModels);
+modelSel.addEventListener('change', showSpec);
+fillModels();
+
+function hav(a,b){
+  const R=6371, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(b.lat-a.lat), dLng=toRad(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+
+async function route(a,b){
+  const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
+  let j=null;
+  try{ j = await (await fetch(url)).json(); }catch(e){ j=null; }
+  if(j && j.code==='Ok') return {distance:j.routes[0].distance, coords:j.routes[0].geometry.coordinates, fallback:false};
+  // ทางสำรอง: เส้นตรงคูณ 1.25 (ค่าประมาณ ไม่ใช่เส้นทางถนนจริง)
+  const km = hav(a,b)*1.25;
+  const coords=[];
+  for(let i=0;i<=100;i++){
+    const t=i/100;
+    coords.push([a.lng+(b.lng-a.lng)*t, a.lat+(b.lat-a.lat)*t]);
+  }
+  return {distance:km*1000, coords, fallback:true};
+}
+
+// หาระยะห่างจากสถานีถึงเส้นทาง และระยะตามเส้นทางจากต้นทาง
+function positionOnRoute(s, coords){
+  let best=Infinity, bestAlong=0, acc=0;
+  for(let i=0;i<coords.length;i++){
+    const p={lat:coords[i][1], lng:coords[i][0]};
+    if(i>0) acc += hav({lat:coords[i-1][1],lng:coords[i-1][0]}, p);
+    const d = hav(p, s);
+    if(d<best){ best=d; bestAlong=acc; }
+  }
+  return {dist:best, along:bestAlong};
+}
+
+function clearLayers(){ layers.forEach(l=>map.removeLayer(l)); layers=[]; }
+
+document.getElementById('calc').addEventListener('click', async ()=>{
+  const err = document.getElementById('err'); err.textContent='';
+  const v = currentVehicle();
+  if(!v) return err.textContent='ยังไม่มีข้อมูลรุ่นนี้';
+  const oName = originSel.value, dName = destSel.value;
+  if(oName===dName) return err.textContent='ต้นทางและปลายทางเหมือนกัน';
+  try{
+    const a={lat:PLACES[oName][0], lng:PLACES[oName][1]};
+    const b={lat:PLACES[dName][0], lng:PLACES[dName][1]};
+    const r = await route(a,b);
+    const km = r.distance/1000;
+
+    const withPos = STATIONS.filter(s=>s.lat!=null);
+    const near = withPos
+      .map(s=>({...s, ...positionOnRoute(s, r.coords)}))
+      .filter(s=>s.dist<=CORRIDOR_KM)
+      .sort((x,y)=>x.along-y.along);
+    const noPos = STATIONS.length - withPos.length;
+
+    clearLayers();
+    const line = L.geoJSON({type:'LineString',coordinates:r.coords},{style:{color:'#2563eb',weight:5}}).addTo(map);
+    layers.push(line);
+    map.fitBounds(line.getBounds(),{padding:[40,40]});
+    layers.push(L.marker([a.lat,a.lng]).addTo(map).bindPopup('ต้นทาง: '+oName));
+    layers.push(L.marker([b.lat,b.lng]).addTo(map).bindPopup('ปลายทาง: '+dName));
+    near.forEach(s=>layers.push(L.circleMarker([s.lat,s.lng],{radius:8,color:'#059669',fillColor:'#059669',fillOpacity:.6}).addTo(map).bindPopup(s.name)));
+
+    const stopsHtml = near.length
+      ? near.map(s=>`<div class="stop"><strong>${s.name}</strong><br>เจ้าของ: ${s.owner}<br>ห่างต้นทาง ~${s.along.toFixed(0)} กม. · ห่างเส้นทาง ${s.dist.toFixed(1)} กม.<br>หัวชาร์จ: ${s.plugs}</div>`).join('')
+      : `<div class="stop">ไม่พบจุดชาร์จในรัศมี ${CORRIDOR_KM} กม. จากเส้นทางที่มีพิกัด</div>`;
+
+    document.getElementById('result').innerHTML = `
+      <strong>ผลการค้นหา (ต้นแบบ)</strong>
+      ${r.fallback?'<div class="warn">หาเส้นทางถนนไม่ได้ ใช้ระยะเส้นตรงคูณ 1.25 เป็นค่าประมาณ</div>':''}
+      <div class="row"><span>ระยะทาง</span><span>${km.toFixed(0)} กม.</span></div>
+      <div class="row"><span>หัวชาร์จที่รุ่นนี้รองรับ</span><span>${v.plug}</span></div>
+      <div class="row"><span>กำลังชาร์จสูงสุดของรถ</span><span>${v.maxKw ? v.maxKw+' kW' : 'ยังไม่มีข้อมูล'}</span></div>
+      <div class="stop"><strong>จุดชาร์จตามเส้นทาง</strong></div>
+      ${stopsHtml}
+      <div class="warn">ยังไม่มีพิกัด ${noPos} จุด จึงยังไม่แสดงบนเส้นทาง</div>
+      <div class="note">หัวชาร์จของแต่ละสถานีต้องตรวจสอบก่อนใช้งาน ระยะทางเป็นค่าประมาณ</div>`;
+  }catch(e){ err.textContent = e.message; }
+});
+</script>
+</body>
+</html>
