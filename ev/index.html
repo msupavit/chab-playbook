@@ -54,26 +54,27 @@ const VEHICLES = [
 
 // lat/lng = null หมายถึงยังไม่มีพิกัด จะยังไม่แสดงบนเส้นทาง
 const STATIONS = [
-  {name:"EV Fast Track สระบุรี 4 หัว", lat:14.5263879, lng:100.9345899, owner:"Partner", plugs:"ตรวจสอบ"},
+  {name:"EV Fast Track สระบุรี 4 หัว", lat:14.5263879, lng:100.9345899, owner:"Partner", plugs:"ตรวจสอบ", price:7, priceNote:"ชำระที่ QTC", map:"https://maps.app.goo.gl/BHSmPoW9ffUbncXK6"},
   {name:"331EV หนองอิรุณ 8 หัว", lat:13.2783875, lng:101.2529531, owner:"Partner", plugs:"ตรวจสอบ"},
   {name:"บางจาก ประตู 1 - 8 หัว", lat:13.1002625, lng:100.9037969, owner:"Partner", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet โคราช 4 หัว", lat:14.8938339, lng:101.8871112, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet นครสวรรค์ 4 หัว", lat:15.728075, lng:100.037836, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet สมุทรสาคร 4 หัว", lat:13.580833, lng:100.315417, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet ปทุมธานี 6 หัว", lat:14.0181754, lng:100.3600395, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet สระบุรี 4 หัว", lat:14.459278, lng:100.919194, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet ขอนแก่น 4 หัว", lat:16.168987, lng:102.7541027, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet อุดรธานี 2 หัว", lat:17.2530643, lng:102.8922978, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet ชลบุรี 4 หัว", lat:13.107556, lng:100.98675, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"EV Fleet สมุทรปราการ 6 หัว", lat:13.5579625, lng:100.7516406, owner:"Banpu NEXT", plugs:"ตรวจสอบ"},
-  {name:"ProCharge02 แหลมฉบัง 18 หัว", lat:13.0567667, lng:100.9205958, owner:"ProCharge", plugs:"ตรวจสอบ"},
-  {name:"ProCharge03 เจ้าคุณทหาร 6 หัว", lat:13.752934, lng:100.779958, owner:"ProCharge", plugs:"ตรวจสอบ"},
-  {name:"ProCharge06 สุวรรณภูมิ 4 หัว", lat:13.7232898, lng:100.7769224, owner:"ProCharge", plugs:"ตรวจสอบ"},
-  {name:"ProCharge07 ราชบุรี 2 หัว", lat:13.7255375, lng:99.9074844, owner:"ProCharge", plugs:"ตรวจสอบ"},
-  {name:"ProCharge08 นวนคร 2 หัว", lat:14.0968418, lng:100.6109156, owner:"ProCharge", plugs:"ตรวจสอบ"},
-  {name:"ProCharge09 พัทยา 12 หัว", lat:12.9400779, lng:100.9034796, owner:"ProCharge", plugs:"ตรวจสอบ"}
+  {name:"EV Fleet โคราช 4 หัว", lat:14.8938339, lng:101.8871112, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/iGnYefrxDsNM5eJv7"},
+  {name:"EV Fleet นครสวรรค์ 4 หัว", lat:15.728075, lng:100.037836, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/oyFTojfbiyucvVtZA"},
+  {name:"EV Fleet สมุทรสาคร 4 หัว", lat:13.580833, lng:100.315417, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/twHn8Er63GEf8NA2A"},
+  {name:"EV Fleet ปทุมธานี 6 หัว", lat:14.0181754, lng:100.3600395, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/CrDrpuNPXKKY2R4h7"},
+  {name:"EV Fleet สระบุรี 4 หัว", lat:14.459278, lng:100.919194, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/ZFyv4Mg42mApbBFc9"},
+  {name:"EV Fleet ขอนแก่น 4 หัว", lat:16.168987, lng:102.7541027, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/kUfdwCkL1kyPxmz17"},
+  {name:"EV Fleet อุดรธานี 2 หัว", lat:17.2530643, lng:102.8922978, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/vQDLechg2jp6iXmi8"},
+  {name:"EV Fleet ชลบุรี 4 หัว", lat:13.107556, lng:100.98675, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://maps.app.goo.gl/cj8JV298QPAfpu5C8"},
+  {name:"EV Fleet สมุทรปราการ 6 หัว", lat:13.5579625, lng:100.7516406, owner:"Banpu NEXT", plugs:"ตรวจสอบ", map:"https://goo.gl/maps/k6b2XVHuWfkqc3Pk8"},
+  {name:"ProCharge02 แหลมฉบัง 18 หัว", lat:13.0567667, lng:100.9205958, owner:"ProCharge", plugs:"ตรวจสอบ", price:7.2, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/TMewCa6dpuqR8Gm49"},
+  {name:"ProCharge03 เจ้าคุณทหาร 6 หัว", lat:13.752934, lng:100.779958, owner:"ProCharge", plugs:"ตรวจสอบ", price:7.2, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/Wtwj1zyvAMyvoDXq9"},
+  {name:"ProCharge06 สุวรรณภูมิ 4 หัว", lat:13.7232898, lng:100.7769224, owner:"ProCharge", plugs:"ตรวจสอบ", price:6.9, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/RUik8g6HFoNPFk9v5"},
+  {name:"ProCharge07 ราชบุรี 2 หัว", lat:13.7255375, lng:99.9074844, owner:"ProCharge", plugs:"ตรวจสอบ", price:7.2, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/LCWB7nxJH8obde7m8"},
+  {name:"ProCharge08 นวนคร 2 หัว", lat:14.0968418, lng:100.6109156, owner:"ProCharge", plugs:"ตรวจสอบ", price:7.2, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/4BJsFJNtD1YRjGM99"},
+  {name:"ProCharge09 พัทยา 12 หัว", lat:12.9400779, lng:100.9034796, owner:"ProCharge", plugs:"ตรวจสอบ", price:6.9, priceNote:"ราคาลูกค้าทั่วไป · บริษัทขนส่ง/เครดิตติดต่อ @procharge", map:"https://maps.app.goo.gl/kjXHpYAuiq4EQ2uz8"}
 ];
 const CORRIDOR_KM = 5;
+const priceTxt = s => s.price!=null ? `${s.price} บาท/kWh${s.priceNote?' ('+s.priceNote+')':''}` : 'ยังไม่ทราบราคา';
 
 // พิกัดโดยประมาณของจุดต้นทาง/ปลายทาง (ไม่ต้องเรียกบริการหาพิกัดภายนอก)
 const PLACES = {
@@ -247,10 +248,10 @@ document.getElementById('calc').addEventListener('click', async ()=>{
     map.fitBounds(line.getBounds(),{padding:[40,40]});
     layers.push(L.marker([a.lat,a.lng]).addTo(map).bindPopup('ต้นทาง: '+oName));
     layers.push(L.marker([b.lat,b.lng]).addTo(map).bindPopup('ปลายทาง: '+dName));
-    near.forEach(s=>layers.push(L.circleMarker([s.lat,s.lng],{radius:8,color:'#059669',fillColor:'#059669',fillOpacity:.6}).addTo(map).bindPopup(s.name)));
+    near.forEach(s=>layers.push(L.circleMarker([s.lat,s.lng],{radius:8,color:'#059669',fillColor:'#059669',fillOpacity:.6}).addTo(map).bindPopup(`<b>${s.name}</b><br>เจ้าของ: ${s.owner}<br>ราคา: ${priceTxt(s)}${s.map?`<br><a href="${s.map}" target="_blank" rel="noopener">เปิดใน Google Maps</a>`:''}`)));
 
     const stopsHtml = near.length
-      ? near.map(s=>`<div class="stop"><strong>${s.name}</strong><br>เจ้าของ: ${s.owner}<br>ห่างต้นทาง ~${s.along.toFixed(0)} กม. · ห่างเส้นทาง ${s.dist.toFixed(1)} กม.<br>หัวชาร์จ: ${s.plugs}</div>`).join('')
+      ? near.map(s=>`<div class="stop"><strong>${s.name}</strong><br>เจ้าของ: ${s.owner}<br>ห่างต้นทาง ~${s.along.toFixed(0)} กม. · ห่างเส้นทาง ${s.dist.toFixed(1)} กม.<br>หัวชาร์จ: ${s.plugs}<br>ราคา: ${priceTxt(s)}${s.map?` · <a href="${s.map}" target="_blank" rel="noopener">เปิดใน Google Maps</a>`:''}</div>`).join('')
       : `<div class="stop">ไม่พบจุดชาร์จในรัศมี ${CORRIDOR_KM} กม. จากเส้นทางที่มีพิกัด</div>`;
 
     document.getElementById('result').innerHTML = `
